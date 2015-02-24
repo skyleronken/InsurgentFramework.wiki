@@ -4,7 +4,7 @@
 
 Bots are dynamically built by the framework according to a provided XML settings file. When building various bots, there is no need to change any part of the framework; you simply need to create an XML file outlining the desired components of your bot. All of the subsequent blocks should reside within a `<root>...</root>` element. The following elements are required for a full functioning bot:
 
-#### Defining Nodes
+#### _Defining Nodes_
 Example:  
 
     <nodes>
