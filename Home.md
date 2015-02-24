@@ -4,7 +4,7 @@ This wiki will serve as a users guide, but most of the content will be written f
 
 ###Table of Contents:
 [[Basic Usage|Basic-Usage]]  
-- Designing a Bot  
+- [[Designing a Bot|Basic-Usage#designing-a-bot]]  
 - Testing the Bot  
 - Building a Bot  
 - Interacting with Bots  
