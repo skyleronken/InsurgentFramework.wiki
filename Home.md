@@ -10,14 +10,14 @@ This wiki will serve as a users guide, but most of the content will be written f
 - [[Interacting with Bots|Basic-Usage#interacting-with-bots]]  
 
 [[Under the Hood|Under-the-Hood]]
-- Base and Controller
-- Handlers
-- Modules
-- Packing
+- [[Base and Controller|Under-the-Hood#base-and-controller]]
+- [[Handlers|Under-the-Hood#handlers]]
+- [[Modules|Under-the-Hood#modules]]
+- [[Packing|Under-the-Hood#Packing]]
 
 [[Module Development|Module-Development]]
-- CommandObject
-- Beacons
-- Codecs
-- Commands
-- Threading
+- [[CommandObject|Module-Development#commandobject]]
+- [[Beacons|Module-Development#beacons]]
+- [[Codecs|Module-Development#codecs]]
+- [[Commands|Module-Development#commands]]
+- [[Threading|Module-Development#threading]]
