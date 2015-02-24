@@ -89,5 +89,86 @@ Defining modules is simple. For each [[Controller handler|Under-the-Hood#handler
 
 
 ## Testing the Bot
+
+Once you have configured your bot by creating an XML configuration file, you can test it for appropriate formatting as well as functionality with a variety of helper scripts. Your primary concern is going to be with the decoding/encoding chain, since certain codec modules might not play nicely together. However, I should note that one of the benefits of the modular approach is that it becomes trivial to decode c2 commands utilizing completely different methods than encoding your responses.  
+
+#### _translator.py_
+
+You can test your encoding/decoding using the `translator.py` script:  
+    
+    usage: translator [-h] -s [SETTINGS_FILE] [-f] [-c [CODEC]]
+
+    Encode commands and decode responses interactively
+
+    optional arguments:
+      -h, --help            show this help message and exit
+      -s [SETTINGS_FILE], --settings [SETTINGS_FILE]
+                        The absolute path of the settings XML file from which
+                        you created your bot.
+      -f, --full            When decoding, fully decode in Command Objects.
+      -c [CODEC], --codec [CODEC]
+                        Don't go to the menu. Just run the appropriate codec.
+
+
+An example of invoking the interactive translator tool is follows (Note the usage of absolute paths):  
+`python translator.py -s ~/workspace/implant/test_implants/settings.xml`
+
+          _______                  _       _             
+         |__   __|                | |     | |            
+            | |_ __ __ _ _ __  ___| | __ _| |_ ___  _ __ 
+            | | '__/ _` | '_ \/ __| |/ _` | __/ _ \| '__|
+            | | | | (_| | | | \__ | | (_| | || (_) | |   
+            |_|_|  \__,_|_| |_|___|_|\__,_|\__\___/|_|   
+    
+
+        Options:
+        1) Encode for sending
+        2) Decode a response
+        3) Decode as the bot would
+        4) Encode as the bot would
+        5) Exit
+        
+    
+    []> Enter your choice: 
+
+
+At this point you would need to generate or have some generated data in an appropriate [[string format|Under-the-Hood#command-format]]. Here is a small sample that I used to test my base64->JSON->rot13 decoding bot:  
+`[{"test_command":"params1"},[{"test_command":{"params2a1":"val2a1","params2a2":"val2a2"}},{"test_command":"params2b"}],{"test_command":{"params3a":"val3a","params3b":"val3b"}}]`  
+
+This example utilizes an excessive number of nested commands which currently don't have any results. However, in the future I anticipate behaviors for prerequisite commands. Let's go ahead and encode it:
+
+    []> Enter your choice: 1
+    []> Input data: 
+    [{"test_command":"params1"},[{"test_command":{"params2a1":"val2a1","params2a2":"val2a2"}},                {"test_command":"params2b"}],{"test_command":{"params3a":"val3a","params3b":"val3b"}}]
+    [Controller->Encoder]> encoding results...
+    [Controller->Encoder]>JSON encoded to '"[{\"test_command\":\"params1\"},[{\"test_command\":    {\"params2a1\":\"val2a1\",\"params2a2\":\"val2a2\"}},{\"test_command\":\"params2b\"}],{\"test_command\":    {\"params3a\":\"val3a\",\"params3b\":\"val3b\"}}]"'
+    [Controller->Encoder]>ROT-13 encoded to '"[{\"grfg_pbzznaq\":\"cnenzf1\"},[{\"grfg_pbzznaq\":{\"cnenzf2n1\":\"iny2n1\",\"cnenzf2n2\":\"iny2n2\"}},{\"grfg_pbzznaq\":\"cnenzf2o\"}],{\"grfg_pbzznaq\":{\"cnenzf3n\":\"iny3n\",\"cnenzf3o\":\"iny3o\"}}]"'
+    [Controller->Encoder]>Base 64 encoded to     'Ilt7XCJncmZnX3BienpuYXFcIjpcImNuZW56ZjFcIn0sW3tcImdyZmdfcGJ6em5hcVwiOntcImNuZW56ZjJuMVwiOlwiaW55Mm4xXCIsXCJjbmVuemYybjJcIjpcImlueTJuMlwifX0se1wiZ3JmZ19wYnp6bmFxXCI6XCJjbmVuemYyb1wifV0se1wiZ3JmZ19wYnp6bmFxXCI6e1wiY25lbnpmM25cIjpcImlueTNuXCIsXCJjbmVuemYzb1wiOlwiaW55M29cIn19XSI='
+
+
+    Result:
+
+    (True, 'Ilt7XCJncmZnX3BienpuYXFcIjpcImNuZW56ZjFcIn0sW3tcImdyZmdfcGJ6em5hcVwiOntcImNuZW56ZjJuMVwiOlwiaW55Mm4xXCIsXCJjbmVuemYybjJcIjpcImlueTJuMlwifX0se1wiZ3JmZ19wYnp6bmFxXCI6XCJjbmVuemYyb1wifV0se1wiZ3JmZ19wYnp6bmFxXCI6e1wiY25lbnpmM25cIjpcImlueTNuXCIsXCJjbmVuemYzb1wiOlwiaW55M29cIn19XSI=')
+
+
+This will give you some rather verbose output allowing you to see the results of each encoding function call. In the end we get a tuple indicating the overall success of the encoding process as well as the encoded data.  
+
+To finish our test, we now want to take the encoded data and decode it as the bot would!:
+
+    []> Enter your choice: 3
+    []> Input data: 
+    Ilt7XCJncmZnX3BienpuYXFcIjpcImNuZW56ZjFcIn0sW3tcImdyZmdfcGJ6em5hcVwiOntcImNuZW56ZjJuMVwiOlwiaW55Mm4xXCIsXCJjbmVuemYybjJcIjpcImlueTJuMlwifX0se1wiZ3JmZ19wYnp6bmFxXCI6XCJjbmVuemYyb1wifV0se1wiZ3JmZ19wYnp6bmFxXCI6e1wiY25lbnpmM25cIjpcImlueTNuXCIsXCJjbmVuemYzb1wiOlwiaW55M29cIn19XSI=
+    [Controller->Decoder]> decoding...
+    [Controller->Decoder]>Base 64 decoded to '"[{\"grfg_pbzznaq\":\"cnenzf1\"},[{\"grfg_pbzznaq\":  {\"cnenzf2n1\":\"iny2n1\",\"cnenzf2n2\":\"iny2n2\"}},{\"grfg_pbzznaq\":\"cnenzf2o\"}],{\"grfg_pbzznaq\":{\"cnenzf3n\":\"iny3n\",\"cnenzf3o\":\"iny3o\"}}]"'
+    [Controller->Decoder]>ROT-13 decoded to '"[{\"test_command\":\"params1\"},[{\"test_command\":{\"params2a1\":\"val2a1\",\"params2a2\":\"val2a2\"}},{\"test_command\":\"params2b\"}],{\"test_command\":{\"params3a\":\"val3a\",\"params3b\":\"val3b\"}}]"'
+    [Controller->Decoder]>JSON decoded to '[{"test_command":"params1"},[{"test_command":{"params2a1":"val2a1","params2a2":"val2a2"}},{"test_command":"params2b"}],{"test_command":{"params3a":"val3a","params3b":"val3b"}}]'
+
+
+    Result:
+
+    (True, u'[{"test_command":"params1"},[{"test_command":{"params2a1":"val2a1","params2a2":"val2a2"}},{"test_command":"params2b"}],{"test_command":{"params3a":"val3a","params3b":"val3b"}}]')  
+
+Success! We can verify that the data body has successfully been encoded and decoded!
+
 ## Building a Bot
 ## Interacting with Bots
