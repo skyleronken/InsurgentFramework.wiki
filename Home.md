@@ -3,6 +3,8 @@
 This wiki will serve as a users guide, but most of the content will be written for developers looking to implement their own modules.
 
 ###Table of Contents:
+[[Installation|Installation]]
+
 [[Basic Usage|Basic-Usage]]  
 - [[Designing a Bot|Basic-Usage#designing-a-bot]]  
 - [[Testing the Bot|Basic-Usage#testing-the-bot]]  
