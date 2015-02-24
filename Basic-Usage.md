@@ -170,5 +170,37 @@ To finish our test, we now want to take the encoded data and decode it as the bo
 
 Success! We can verify that the data body has successfully been encoded and decoded!
 
+
+See [[Interacting with Bots|Basic-Usage#interacting-with-bots]] for other means of testing using the `command_generator.py` tool, and [[Building a Bot|Basic-Usage#building-a-bot]] for testing with `build.py`
+
 ## Building a Bot
+
+The script used for packaging your bot into a stand-alone executable is `build.py`. This executable will parse your settings XML file, generate the appropriate dynamic imports (no more than what you defined!), package it with pyinstaller, and by default will pack it with UPX if available. 
+
+#### _build.py_
+
+    usage: build [-h] [-w [WORKING_DIR]] [-l [FRAMEWORK_LOCATION]] -s
+                 [SETTINGS_FILE]
+                 name
+
+    Build portable, modular bots
+
+    positional arguments:
+      name                  The desired name of the bot.
+
+    optional arguments:
+      -h, --help            show this help message and exit
+      -w [WORKING_DIR], --working_dir [WORKING_DIR]
+                        The location where you want your working file and
+                        output to be stored.
+      -l [FRAMEWORK_LOCATION], --location [FRAMEWORK_LOCATION]
+                        The location of the framework's main directory.
+      -s [SETTINGS_FILE], --settings [SETTINGS_FILE]
+                        The absolute path of the settings XML file from which
+                        to create your bot.
+
+Here is the command I will use to build my bot and test it by running it:
+
+`python ~/workspace/build.py -d -w /tmp -l ~/workspace/ -s ~/workspace/implant/test_implants/settings.xml testbot && dist/testbot`  
+
 ## Interacting with Bots
