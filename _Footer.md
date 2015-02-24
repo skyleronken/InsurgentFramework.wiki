@@ -1,1 +1,0 @@
-All documentation prepare by Skyler Onken
