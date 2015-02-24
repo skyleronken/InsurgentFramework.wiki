@@ -55,6 +55,38 @@ All behavior related configurations are made within the `<behaviors>` element. C
 **`<hours>`** : If you wish to restrict the times of day that the bot should beacon, you can indicate that by adding `<low_hour>` and `<high_hour>` elements with their values being a 24 hour time representation. To indicate time ranges that go over the 24-hour mark (i.e 10pm-8am), you should make sure that `low_hour` is greater than `high_hour`.    
 
 
+####_Defining Modules_
+Example:  
+
+    <modules>
+            <beacons>
+                  <module>
+                        <type>shell_command</type>
+                  </module>
+            </beacons>
+            <commands>
+                 ...
+            </commands>
+            <decoders>
+                  <module order="1">
+                        <type>rot13</type>
+                  </module>
+            </decoders>
+            <encoders>
+                 ...
+            </encoders>
+            <responders>
+                 ...
+            </responders>
+    </modules>
+
+
+Defining modules is simple. For each [[Controller handler|Under-the-Hood#handlers]] there is an equivalently named element. Each of these elements contain 0|1..X `<module>` elements. These in turn contain a `<type>` element whose value is equivalent to the .py file name within their respective file paths (see config.py for default paths). There are however some special controls to help:  
+
++ `<encoders>` and `<responders>` modules are not required. If these are left empty, the bot will use the reversed values of `<decoders>` and a copy of `<beaconers>` to populate these handlers.  
++ `<module>` elements within `<decoders>` and `<encoders>` can have an `order` attribute. This is a numeric value indicating which order these modules should be ran when decoding and encoding communications to/from the bot. The default behavior is to process them in the order they are defined within the XML file.
+
+
 
 ## Testing the Bot
 ## Building a Bot
