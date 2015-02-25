@@ -38,8 +38,9 @@ The idea for the Insurgent Framework came from brainstorming CTF style training 
 2. Capability
 3. Compatability
 4. Portability
-5. Forensically Sound
+5. Forensically Sound  
 
+Some people wonder why forensically sound is our last priority. The original intent of this project was more based on network traffic and bot interaction rather than malware analysis and pen testing. However, we understand that a lot of people will be interested in utilizing it for these reasons. Down the road I anticipate that we will follow the pattern that the Veil Evasion Framework made for AV avoidance utilizing a custom built executable skeleton in PyInstaller.  
 
 ### Why "Insurgent"?
 
