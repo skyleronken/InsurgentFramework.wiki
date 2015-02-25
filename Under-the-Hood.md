@@ -63,12 +63,42 @@ There are 3 module categories. `beacons`, `ifcodecs`, and `commands`. They embod
 
 `Codec`: Each Codec implements an `encode()` and `decode()` method. The `decode()` method expects a string and will return either a string or dictionary object. The `encode()` method should be able to take a string or dictionary and return an encoded string. As mentioned above, if your `Codec` is transforming strings into dictionaries or vice versa, it is likely that these modules will also have a `full_body_encode` class property set to `True`.  
 
-`Command`: Each Command module implements an `execute()` method. This can in turn call any other functions desired. Certain commands may desire to run in a non-stopping or multi-threaded content. This is enabled by the use of the `thread_master` module and its helper classes which will be discussed within [[Threading|Module-Development#threading]]. These modules also maintain a dictionary of the required arguments and the keys that correspond to them within a value called `index`.
-
-
-
-
-
+`Command`: Each Command module implements an `execute()` method. This can in turn call any other functions desired. Certain commands may desire to run in a non-stopping or multi-threaded content. This is enabled by the use of the `thread_master` module and its helper classes which will be discussed within [[Threading|Module-Development#threading]]. These modules also maintain a dictionary of the required arguments and the keys that correspond to them within a value called `index`.  
 
 ## Packing
+
+The bots are packed with PyInstaller. So utilizing a Virtual Machine with an appropriate PyInstaller installation is required to build for all of the various platforms. The `build.py` script builds and deletes the PyInstaller .spec file during its execution. It runs with the following settings hard coded into the build script:  
+
+* `-ascii` : do not include the various unicode libraries.
+* `--onefile` : Compile everything into a single executable.
+* `UPX` : It will attempt to pack everything with UPX if it is installed/available.
+* `console=True` : Run with a console by default.
+* `strip=False`: Do not strip any symbols when building.
+
+These are just a few of the possible options for PyInstaller. If there are any suggestions for other flags and options to consider, please submit a ticket or contact me.  
+
+PyInstaller requires a certain level of configuration. IF you encounter any errors during `build.py`, please make sure you have appropriately installed PyInstaller and any necessary module hooks.
+
 ## Command Format
+
+The CommandObject carries a bulk of the weight for parsing decoded commands and breaking down existing commands for encoding. I have tried to create a series of acceptable formats that would be desired for sending data. In the end it is the codecs are responsible for obfuscating and protecting C2 communication. These formats are simply an additional level of formatting that individuals may want to implement to assist in the process. These formats are defined as follows:  
+
+**1) Full Dictionary** - _{config.CMD_NAME_KEY:"cmd_name", config.CMD_ARGS_KEY:{args}}_  
+
+A standard dictionary format where the key for the command modules name is _config.CMD_NAME_KEY_, and the dictionary/list containing the commands arguments is retrieved with the _config.CMD_ARGS_KEY key_.
+
+**2) Short Dictionary** - _{"cmd":"args"}_ 
+
+A non-standard dictionary usage where the key and arguments are bundled as a KVP. The handler will break out the key and value, retrieve the appropriate Command class based off of the key and then pass the corresponding value to the `execute()` method.  
+
+**3) Simple String** - _"cmd_name"_  
+
+This format will pass the entire string as the command name, with no arguments being passed to `execute()`. Please note, the constructor and builder will detect any white space as non-alphanumeric and therefore default to format type 4 if present.
+  
+**4) Delimited List** - _|cmd_name|arg1|arg2|arg3_  
+
+The delimited list format looks for a single leading non-alphanumeric, not open bracket (`{`) character to be used within the `split()` command. This delimiter is defined by prefixing it to the command modules' name. If an alphanumeric character is at the first position within the string, it will default to a single white space as delimiter.  The CommandObject constructor will check all non-dictionary style strings for the presence of non-alphanumerics; if any are detected it will default to this format (or #5) rather than the simple string format (#3). Once it has selected the delimiter the constructor will then take the first item in the resulting list and use that as the command name. The rest of the arguments will be sent to `execute()` as a pseudo-list; a dictionary whose keys are equivalent to integer index positions of the original list. By default the delimiter is a single space.
+
+**5) Delimited Dictionary** - _|cmd_name|^key1^value1|key2^value2_  
+
+Just as the Delimited List, this format will look for the basic delimiter as the first character in the string. Once it has parsed out the command name, it will check the first element of the remaining arguments list for an argument delimiter. This delimiter follows the same rules as the basic delimiter. If it is found, the CommandObject constructor will parse each element of the index, splitting on the identified arguments delimiter, and constructing a KVP dictionary based off of the aggregated results. This in turn is passed are the arguments dictionary to the `execute()` method.
