@@ -33,7 +33,7 @@ All beacon modules must abide by the following rules:
             success = True
         ... SNIP ...
             return (success, self.agnosticize(data))
-* Define a `beacon(self, arguments)` method which will be called by the beacon handlers. It should handle all of the connecting, error checking, request sending/receiving and call `self.agnosticize()` on whatever data is returned from the C2 Node. This method **must** return a tuple containing a True/False value indicating success, followed by a string of results data. If a False value is provided for success, the results can and should be any error feedback. When the success value is True, the results data should be the agnosticized response.  
+* Define a `beacon(self, arguments)` method which will be called by the beacon handlers. It should handle all of the connecting, error checking, request sending/receiving and call `self.agnosticize()` on whatever data is returned from the C2 Node. The arguments provided are retrieved from the config.NODES list, which in turn is parsed from the settings XML file's `<parameter>` elements. This method **must** return a tuple containing a True/False value indicating success, followed by a string of results data. If a False value is provided for success, the results can and should be any error feedback. When the success value is True, the results data should be the agnosticized response.  
 
         return (success, self.agnosticize(data))
 
@@ -58,6 +58,25 @@ All codec modules must abide by the following rules:
 
 
 ## Commands
+
+All command modules must abide by the following rules:
+* Reside within `implant/commands/`.
+* Inherit from the Codec class (`implant.commands.command.Command`).  
+* Define a human readable and descriptive display name:  
+
+        class ShellCommand(Command):
+            display_name = "Execute Shell Command"
+        ... SNIP ...  
+*  Define an `index` dictionary and corresponding global variables containing the key values of all expected arguments. The value of of each key should be an explanation of the value:  
+
+        COMMAND_LINE = 'cl'
+
+        class ShellCommand(Command):
+            display_name = "Execute Shell Command"
+            index = {COMMAND_LINE:"Command Line"}
+        ... SNIP ...
+* Define an `execute(self, args)` method which will be called by the command handler. The the arguments are obtained from the CommandObject that was constructed based off of the decoded commands received from the C2 node. All functionality of the desired command should occur or be called by `execute()`. The method should return a tuple containg a success True/False value, as well as the corresponding results of the command or error message. Please read about [[Threading|Module-Development#threading]] if your command will run in a blocking manner for an extended period of time.  
+
 ## Threading
 
 Some commands need to be ran as jobs which intend to be started and stopped at different times. Writing a Command module normally would cause your bot to hang while this process executed preventing the execution of other commands as well as sending the results back. In order to make this easy, the Insurgent Framework has some helper methods to create, track and kill async or multi-threaded commands. All of these helpers are found within `thread_master`.  
