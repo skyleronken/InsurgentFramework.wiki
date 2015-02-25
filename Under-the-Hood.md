@@ -48,6 +48,13 @@ There is a handler for each of the following module types:
 **responders** & **config.RESPONDERS** : The responders handler works like the beacons handler. In the future there are plans for dynamically determining which nodes to respond to.
 
 ## Transforms
+
+There are two transforms to be aware of since these are the most likely culprits for any framework, non-module, non-implementation based errors in encoding/decoding/sending/receiving. With that being said, they mostly rely upon CommandObjects constructor and instance methods which implement some specific formatting guidelines:  
+
+`Controller.recursive_convert_to_cmd_objects()` : This function attempts to convert decoded dictionaries and strings into [[CommandObjects|Module-Development#commandobjects]]. It does this by recursively iterating through any lists/tuples returned by the decoder handler, and passing in each element to the CommandObject constructor. There are no sanity checks for the resulting objects, and therefore could cause potential issues.  
+
+`Controller.recursive_retrieve_cmd_results()` :  This function simply recursively iterates through the list(s) and sublist(s) of CommandObjects executing and returned by the commands handler. For each element it will call the `CommandObject.get_results()` instance method and append those results to an overall aggregated results list to be passed to the encoders handler.
+
 ## Modules
 ## Packing
 ## Command Format
