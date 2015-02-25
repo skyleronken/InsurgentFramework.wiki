@@ -3,6 +3,44 @@
 ## CommandObject
 ## Interacting with Controller
 ## Beacons
+
+All beacon modules must abide by the following rules:
+* Reside within `implant/beacons/`.
+* Inherit from the Beacon class (`implant.beacons.beacon.Beacon`).
+* Define a human readable and descriptive display name:  
+
+        class HttpGet(Beacon):
+            display_name = "HTTP Download"
+        ... SNIP ...  
+*  Define an `index` dictionary and corresponding global variables containing the key values of all expected arguments. The value of of each key should be an explanation of the value:  
+
+        NODE_KEY = 'node'
+        PATH_KEY = 'path'
+        PORT_KEY = 'port'
+
+        class HttpGet(Beacon):
+            display_name = "HTTP Download"
+            index = {NODE_KEY:"IP/Host of server",PATH_KEY:"Path of file/script to request",PORT_KEY:"Port server is listening on"}
+
+*  Define an `agnosticize(self, response)` method. This method should take the data after it has been received from the node, and trim away all of the protocol specific data and package it into the appropriate string to be passed on to the decoders:  
+
+        def agnosticize(self, response):
+            # chomp the last crlf from http
+            clean_response = response.rstrip('\n')
+            return clean_response
+        ... SNIP ...
+        def beacon(self,arguments):
+            success = True
+        ... SNIP ...
+            return (success, self.agnosticize(data))
+* Define a `beacon(self, arguments)` method which will be called by the beacon handlers. It should handle all of the connecting, error checking, request sending/receiving and call `self.agnosticize()` on whatever data is returned from the C2 Node. This method **must** return a tuple containing a True/False value indicating success, followed by a string of results data. If a False value is provided for success, the results can and should be any error feedback. When the success value is True, the results data should be the agnosticized response.  
+
+        return (success, self.agnosticize(data))
+
+* Define a `send_response(self, arguments, results)` method which receives arguments like those sent to `beacon()`, and the encoded results of the executed commands. This method should handle all of the sending of the results back to the defined node. It should return a True or False success value.
+
+
+
 ## Codecs
 ## Commands
 ## Threading
@@ -72,4 +110,3 @@ A number of XML parsing helpers are present within `config_parser.py`:
 **`get_xml(config_filename)`** : Wraps around ElementTree to import an XML file and return the contents of the `<root>` node.  
 
 **`parse_decoders(xml)`, `parse_beacons(xml)`, `parse_commands(xml)`...etc** : These helpers will take the output from `get_xml()` and return a strings list of the corresponding module names. You can then in turn use these results to instantiate an instance of `Controller` and make the subsequent function: `handle_encode()`, `handle_decode()`, `handle_command()`, etc. This gives you the power of the `Controller` within the context of a stand alone script or custom C2/LP application.
-
