@@ -25,6 +25,8 @@ This wiki will serve as a users guide, but most of the content will be written f
 - [[Codecs|Module-Development#codecs]]
 - [[Commands|Module-Development#commands]]
 - [[Threading|Module-Development#threading]]
+- [[3rd Party Imports|Module-Development#3rd-party-imports]]
+- [[XML Parsing Helpers|Module-Development#xml-parsing-helpers]]
 
 ### Concept
 
