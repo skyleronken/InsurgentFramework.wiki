@@ -14,8 +14,10 @@ This wiki will serve as a users guide, but most of the content will be written f
 [[Under the Hood|Under-the-Hood]]
 - [[Base and Controller|Under-the-Hood#base-and-controller]]
 - [[Handlers|Under-the-Hood#handlers]]
+- [[Transforms|Under-the-Hood#transforms]]
 - [[Modules|Under-the-Hood#modules]]
 - [[Packing|Under-the-Hood#Packing]]
+- [[Command Format|Under-the-Hood#command-format]]
 
 [[Module Development|Module-Development]]
 - [[CommandObject|Module-Development#commandobject]]
