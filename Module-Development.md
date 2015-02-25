@@ -40,8 +40,23 @@ All beacon modules must abide by the following rules:
 * Define a `send_response(self, arguments, results)` method which receives arguments like those sent to `beacon()`, and the encoded results of the executed commands. This method should handle all of the sending of the results back to the defined node. It should return a True or False success value.
 
 
-
 ## Codecs
+
+All codec modules must abide by the following rules:
+* Reside within `implant/ifcodecs/`.
+* Inherit from the Codec class (`implant.ifcodecs.codec.Codec`).
+* Not conflict with any built-in python package/module names.
+* optionally define a `full_body_encode` True/False class variable. This will help the handler know if it needs to encode each element of a dictionary, or if it should encode the entire dictionary body. 
+* Define a human readable and descriptive display name:  
+
+        class Base64C(Codec):
+            display_name = "Base 64"
+            full_body_encode = False
+        ... SNIP ...  
+* define a `decode(self, data)` method which expects a string and decodes it appropriately into another string, dictionary or list. It should then return that value.  
+* define an `encode(self, data)` method which expects a string, dictionary or list and encodes it accordingly. It should then return that encoded value.  
+
+
 ## Commands
 ## Threading
 
