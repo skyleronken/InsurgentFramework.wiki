@@ -56,5 +56,19 @@ There are two transforms to be aware of since these are the most likely culprits
 `Controller.recursive_retrieve_cmd_results()` :  This function simply recursively iterates through the list(s) and sublist(s) of CommandObjects executing and returned by the commands handler. For each element it will call the `CommandObject.get_results()` instance method and append those results to an overall aggregated results list to be passed to the encoders handler.
 
 ## Modules
+
+There are 3 module categories. `beacons`, `ifcodecs`, and `commands`. They embody the desired actions of your bot. Each module is located within the `implant` and subsequent module category packages. Instances of each module class are created by the handlers immediately before they need to be executed. Each module category has a specified run-type command which is used to trigger the appropriate module action and should return a True/False and results string tuple. These are defined by the abstract class for each module category. These abstract classes are `implant.beacons.beacon.Beacon`, `implant.ifcodecs.codec.Codec`, and `implant.commands.command.Command`:  
+
+`Beacon`: Each of these modules must implement an `agnosticize()` method to trim away protocol specific artifacts (headers/footers/etc), `send_response()` method for use as a responder sending data back and `beacon()` for retrieving commands. As you can see, the modular framework shows its value again for both simple and complex C2 methods. For example, a simple HTTP GET module could retrieve C2 commands for a web server, and then send the results back via a Twitter beacon module. In contrast, an HTTP GET beacon could then send results via HTTP POST or vice versa.  
+
+`Codec`: Each Codec implements an `encode()` and `decode()` method. The `decode()` method expects a string and will return either a string or dictionary object. The `encode()` method should be able to take a string or dictionary and return an encoded string. As mentioned above, if your `Codec` is transforming strings into dictionaries or vice versa, it is likely that these modules will also have a `full_body_encode` class property set to `True`.  
+
+`Command`: Each Command module implements an `execute()` method. This can in turn call any other functions desired. Certain commands may desire to run in a non-stopping or multi-threaded content. This is enabled by the use of the `thread_master` module and its helper classes which will be discussed within [[Threading|Module-Development#threading]]. These modules also maintain a dictionary of the required arguments and the keys that correspond to them within a value called `index`.
+
+
+
+
+
+
 ## Packing
 ## Command Format
