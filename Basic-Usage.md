@@ -203,4 +203,86 @@ Here is the command I will use to build my bot and test it by running it:
 
 `python ~/workspace/build.py -d -w /tmp -l ~/workspace/ -s ~/workspace/implant/test_implants/settings.xml testbot && dist/testbot`  
 
+If all goes well you should see something like:
+
+    ... SNIP ...
+    LOADER: extracted pyi_os_path
+    LOADER: extracted pyi_archive
+    LOADER: extracted pyi_importers
+    LOADER: Installing import hooks
+    LOADER: out00-PYZ.pyz
+    LOADER: Running scripts
+    []> Starting...
+    []> Building controller...
+    []> Starting beaconer loop...
+    [Controller->Beaconer]> beaconing...
+    ... SNIP ...
+
+Any `ImportErrors` are probably due to path issues or dependencies of certain modules. Please refer to the [[3rd Party Imports|Module-Development#3rd-party-imports]] section of the developers guide.  
+
+Because this point of the creation process is done by PyInstaller, you should run through their [If Things Go Wrong](https://github.com/pyinstaller/pyinstaller/wiki/If-Things-Go-Wrong) documentation. If you determine it is an issue with the Insurgent Framework, please submit a ticket.  
+
 ## Interacting with Bots
+
+Although we intend to develop some specialized servers and improved C2 functionality, the basis for the bots developed are to be modular with whatever protocol/service you wish to control them from. Utilizing the basic libraries this can easily be done in a programmatic manner. However, for testing as well as simpler implementations an interactive tool has been developed to build valid commands.  
+
+
+#### _command_generator.py_
+
+The command_generator.py script is a helper/wrapper around the [[CommandObject|Module-Development#commandobject]] class. The script takes one optional argument; the path to the settings xml file:
+
+    usage: command_generator [-h] [-s [SETTINGS_FILE]]
+
+    Interactive console for generating commands.
+
+    optional arguments:
+      -h, --help            show this help message and exit
+      -s [SETTINGS_FILE], --settings [SETTINGS_FILE]
+                        The absolute path of the settings XML file from which
+                        you created your bot.
+
+Example:  
+>            _____               _    _____            
+>           / ____|             | |  / ____|           
+>          | |     _ __ ___   __| | | |  __  ___ _ __  
+>          | |    | '_ ` _ \ / _` | | | |_ |/ _ \ '_ \ 
+>          | |____| | | | | | (_| | | |__| |  __/ | | |
+>           \_____|_| |_| |_|\__,_|  \_____|\___|_| |_|
+    
+    [1] Set Command
+    [2] Add argument
+    [3] Delete argument
+    [4] Show current arguments
+    [5] Set Format Type
+    [6] Set Delimeter
+    [7] Set Args Delimeter
+    [8] Show CommandObject Representation
+    [9] Print Constructed Command String
+    [10] Sanity Check Constructed String
+    [11] Run through Translator
+    [12] Exit
+    
+    
+    Enter your selection:   
+
+
+
+**`[1] Set Command`** : If you provide a settings file, this option will display another menu of the commands included within your bot configuration. If not, it will take a string which should be the .py module name of the desired command.  
+
+**`[2] Add Argument`** : Here is where you can provide KVP data to be passed to the command. If you leave key blank, it will use a numeric value to simulate a list index.  
+
+**`[5] Set Format Type`** : Here you define the format of the data prior to its encoding. A number of formats are supported. Please refer to the [[CommandObject|Module-Development#commandobject]] documentation for details on these.  
+
+**`[6] Set Delimiter`** : Certain Format Types require a delimiter to separate arguments and other portions of the command's data. This value must be a single non-alphanumeric ascii value.  
+
+**`[7] Set Args Delimiter`** : Certain Format Types require KVP arguments to the command object (in fact, most probably do). Utilizing an args delimiter allows the data format to appropriate parse apart separate arguments and then parse apart their KVP.  
+
+**`[8] Show CommandObject Representiation`** : This is the primary means of testing your command formatting to ensure that is is properly parsed by the [[CommandObject|Module-Development#commandobject]] constructor.  
+
+**`[9] Print Constructed Command String`** : This will give you the raw string representation of the configured command. This is more than likely the unencoded version of what you want to be serving back to the bots when they beacon.
+
+**`[10] Sanity Check Constructed String`** : This will essentially run option `[9]`, then take the results and run it through option `[8]`. It ensures that no issues occur in constructing and deconstructing the command based upon the configured format.  
+
+**`[11] Run through Translator`** : Will run option `[9]` and then take the results and put it through `translator.py` to be encoded for sending to the bot.  
+
+We hope to improve the command_generator in the future to give more intelligent options based upon the settings file. However, this is an easy interim for testing commands. However, it is recommended that if implementing your own C2 or LPs, that you instead use the [[CommandObject|Module-Development#commandobject]] class and set these values in a programmatic manner.
