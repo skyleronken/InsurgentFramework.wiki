@@ -92,6 +92,17 @@ Defining modules is simple. For each [[Controller handler|Under-the-Hood#handler
 
 Once you have configured your bot by creating an XML configuration file, you can test it for appropriate formatting as well as functionality with a variety of helper scripts. Your primary concern is going to be with the decoding/encoding chain, since certain codec modules might not play nicely together. However, I should note that one of the benefits of the modular approach is that it becomes trivial to decode c2 commands utilizing completely different methods than encoding your responses.  
 
+#### Module Testing
+
+Modules can be tested directly by calling the appropriate method directly on an instance of the desired module. For example:  
+
+    >>> from implant.commands.test_command import TestCommand
+    >>> tc = TestCommand()
+    >>> args = {"arg1":"val1"}
+    >>> results = tc.execute(args)
+    >>> print results
+    (True, "Success!")
+
 #### _translator.py_
 
 You can test your encoding/decoding using the `translator.py` script:  
