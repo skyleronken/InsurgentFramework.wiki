@@ -27,6 +27,7 @@ This wiki will serve as a users guide, but most of the content will be written f
 - [[Threading|Module-Development#threading]]
 - [[3rd Party Imports|Module-Development#3rd-party-imports]]
 - [[XML Parsing Helpers|Module-Development#xml-parsing-helpers]]
+- [[Utility Methods|Module-Development#utility-methods]]
 
 ### Concept
 
