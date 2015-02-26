@@ -209,3 +209,7 @@ A number of XML parsing helpers are present within `config_parser.py`:
 **`get_xml(config_filename)`** : Wraps around ElementTree to import an XML file and return the contents of the `<root>` node.  
 
 **`parse_decoders(xml)`, `parse_beacons(xml)`, `parse_commands(xml)`...etc** : These helpers will take the output from `get_xml()` and return a strings list of the corresponding module names. You can then in turn use these results to instantiate an instance of `Controller` and make the subsequent function: `handle_encode()`, `handle_decode()`, `handle_command()`, etc. This gives you the power of the `Controller` within the context of a stand alone script or custom C2/LP application.
+
+## Utility Methods
+
+If at any time there is generic information that you are trying to extract from the host, or other simple functions that many other modules would find useful, they can be included within helper modules located within `util/...`.
