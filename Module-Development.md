@@ -35,7 +35,38 @@ The other method is `get_results()`. This will return the body of the CommandObj
 
 Please report any bugs or inconsistencies related to the parsing of CommandObjects to and from strings. 
 
-## Interacting with Controller
+## Interacting with Controller  
+
+There should be no need for a module developer to interact with the Controller. However, it is important to know how it works. If you are developing C2 nodes, you might find it useful to instantiate your own instance of the `translator.Translator` class after having parsed the settings XML file for your bot using [[`config_parser`|Module-Development#xml-parsing-helpers]]. This would permit you an easy way to encode your messages for sending. The `Translator` class itself is a wrapper around `Controller`, which handles some of the setup for you. I will outline some of these classes relevant methods here:
+
+#### `implant.controller.Controller`
+
+**`get_module_class(module)`** : This static class method will take a `<module>` type object and retrieves the Class reference contained within the module.  
+
+**`easy_import(pkg_name, module_name)`** : Given a string of a package (`implant.beacons`, etc), and the name of a module (`http_get`, etc), this static class method will dynamically import those into the runtime environment. It will then call `get_module_class` to get a reference to the Class contained within the imported module. This is used by the controller to import all of the modules defined within the settings XML file.  
+
+**`abstract_builder(pkg_name, name_list, return_list = False)`**: This static class method will take in a list of names parsed from the settings XML file and turn it into either a dictionary or list (dependent on the `return_list` flag) and call `easy_import`. This method is used by the Controller upon construction to establish its handlers.  
+
+**`recursive_retrieve_cmd_results`** & **`recursive_convert_to_cmd_objects`** : These functions are described in the [[Transforms|Under-the-Hood#transforms]] section.  
+
+**`handle_*`** : Each of the handlers have a corresponding `handle_` method. For example, `handle_beacon()`, `handle_decode()`, etc. There are called in order by the overall `Controller.handle()` method. The order of execution is `beacon`, `decode`, `command`, `encode`, `reponse`. There are two transforms that occur. The first between decode and command, the second between command and encode. Details for those are described in the [[Transforms|Under-the-Hood#transforms]] section.  
+
+#### `translator.Translator`
+
+When writing C2 nodes and wanting to generate commands, the easiest way is to parse the settings XML file and then instantiate an instance of the `Translator` class with the resulting xml. The Translator class internally constructs an instance of Controller using these settings, effectively building and identical Controller to that which your bots have. This class has a number of useful methods:  
+
+**`encode_for_sending(self, data)`** : This function will run the setting's 'decoding' chain in reverse, invoking the `encode()` methods. We use the defined decoding chain since some settings may choose to use different encoders for their responses than they do for their decoding of orders.  
+
+**`decode_for_receiving(self, data)`** : This function will run the setting's 'encoding' chain in reverse, invoking the `decode()` methods.  
+
+**`decode_as_bot(self, data)`** : Less useful to C2 except for sanity checking, this will run the setting's decoder handlers `decode()` methods in succession.  
+
+**`encode_as_bot(self, data)`** : Like the `decode_as_bot`, except it runs the encoder chain and `encode()` methods.  
+
+**`parse_to_cmd_objs(self, data)`** : Calls the Controller's `recursive_convert_to_cmd_objects()` method.  
+
+
+
 ## Beacons
 
 All beacon modules must abide by the following rules:
