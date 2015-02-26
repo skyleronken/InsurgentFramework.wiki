@@ -4,7 +4,37 @@ The Insurgent Framework is all about the modules! For that reason I am making th
 
 Please read through the entire document including the section on [[Hooks|Module-Development#3rd-party-imports]]. Let me know if there are any bugs/typos/inconsistencies! 
 
-## CommandObject
+## CommandObject  
+
+The CommandObject class is the entity in which C2 communications are parsed into. When results of those commands are sent back to the C2 node they will also follow the format and should be parsed into CommandObjects instances again. Although the details of the CommandObject class are abstracted and from you and your bot design, if you plan on writing any C2 code it is important to understand this class.  
+
+It contains the following properties:  
+*    `name` : the name of the command module to be ran. Must correspond to those included within the settings XML.  
+*    `args` : a `dict()` which contains the arguments to be passed to the command module.  
+*    `success` : None/True/False value indicating unexecuted/success/failure respectively.  
+*    `results` : A None or string value representing the results or error message of the executed command.  
+*    `delimeter` : An optional field depending on `format_type`. Indicates how to delimit each of the main fields. See [[Format Types|Under-The-Hood#format-types]] for more details.  
+*    `args_delimeter` : Another optional fields depending on `format_type`. Indicates how to delimit KVP arguments. See [[Format Types|Under-The-Hood#format-types]] for more details.  
+*    `format_type` : a value 1-5 corresponding to the types of formats built into the CommandObject class. These values are indexed within `implant.command_object.CommandObject.ft_dict`. See [[Format Types|Under-The-Hood#format-types]] for more details.  
+
+After decoding a command or response, you can parse the string into a CommandObject by passing the data into the constructor. Here is a simple example using the Delimited Dictionary format type:  
+
+    >>> com_obj = CommandObject("|do_stuff|*arg1*val1|*arg2*val2")  
+    >>> print com_obj.name
+    do_stuff
+    >>> print com_obj.format_type
+    5  
+
+As you can see, the constructor will intelligently determine the [[format type|Under-The-Hood#format-types]]. When converting a CommandObject back into a string, this `format_type` must be set explicitly if not defined during construction. This is really only relevant when constructing initial C2 commands utilizing an empty CommandObject. However, this also means that the data format is not dependent upon your bot settings. So your bot should transparently understand a mix of commands with varying data formats!
+
+There are some instance methods within the CommandObject class that are utilized for transforming the CommandObject into its string equivalent. The first is `to_string()`. This method should be used when you have built a CommandObject for a C2 command. Use the `to_string()` method to turn this into the string version based upon the defined format. This can then be encoded and deployed.  
+
+The other method is `get_results()`. This will return the body of the CommandObject as well as it the success flag and results value. These values will be stored either within the args portion of the string representation (in the case of Delimited and String formats), or within the outermost data itself as siblings to the `name`, and `args` keys within Full and Short Dictionaries.  
+
+**Note**: Thorough testing should be done of your bot settings to ensure that your encoding mechanisms do not disturb any delimiting characters. I recommend using a simple and time testing encoder first (base64, xor), as this can turn your data into a safer format before further encoding.  
+
+Please report any bugs or inconsistencies related to the parsing of CommandObjects to and from strings. 
+
 ## Interacting with Controller
 ## Beacons
 
@@ -148,4 +178,3 @@ A number of XML parsing helpers are present within `config_parser.py`:
 **`get_xml(config_filename)`** : Wraps around ElementTree to import an XML file and return the contents of the `<root>` node.  
 
 **`parse_decoders(xml)`, `parse_beacons(xml)`, `parse_commands(xml)`...etc** : These helpers will take the output from `get_xml()` and return a strings list of the corresponding module names. You can then in turn use these results to instantiate an instance of `Controller` and make the subsequent function: `handle_encode()`, `handle_decode()`, `handle_command()`, etc. This gives you the power of the `Controller` within the context of a stand alone script or custom C2/LP application.
-
