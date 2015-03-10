@@ -4,6 +4,7 @@ This wiki will serve as a users guide, but most of the content will be written f
 
 ###Table of Contents:
 [[Installation|Installation]]
+[[Compatability|Home#test-matrix]]
 
 [[Basic Usage|Basic-Usage]]  
 - [[Designing a Bot|Basic-Usage#designing-a-bot]]  
