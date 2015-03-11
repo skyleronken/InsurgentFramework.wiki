@@ -49,6 +49,12 @@ Some people wonder why forensically sound is our last priority. The original int
 Besides its natural definition being directly applicable, the framework is trying to create an agile and flexible way for individuals to implement and quickly generate a variety of customized, simple and effective bots. Insurgencies today seem to follow a similar approach in that they are tailored to their cause, adapt quickly to enable their spread, and are remarkably effective. Albeit rather easy to take out an individual or small group, others can appear just as quickly and adjust their tactics just enough to require a reactive strategy to defeat them.
 
 ### Test Matrix
+<table>
+<tr><td>Key</td></tr>
+<tr><td>&#x274C</td><td>Not Compatible</tr>  
+<tr><td>&#x2705</td><td>Compatible</tr>
+<tr><td>?</td><td>Not Tested</tr>  
+
 
 <table style="width:100%">
   <tr>
@@ -59,8 +65,8 @@ Besides its natural definition being directly applicable, the framework is tryin
   </tr>
   <tr>
     <td>Base</td>
-    <td>X</td> 
-    <td>X</td>
+    <td>&#x2705</td> 
+    <td>&#x2705</td>
     <td>&#x2705</td>
   </tr>
 </table>
