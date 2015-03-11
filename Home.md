@@ -61,6 +61,6 @@ Besides its natural definition being directly applicable, the framework is tryin
     <td>Base</td>
     <td>X</td> 
     <td>X</td>
-    <td></td>
+    <td>&#x2705</td>
   </tr>
 </table>
